@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Budget Wellbeing</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+<style>
+:root{color-scheme:light;--bg:#f2f5f9;--fg:#0f1a2e;--mut:#66738b;--card:#fff;--line:#e3e8f0;--line2:#cdd5e1;--brand:#0a6b52;--brand2:#07503d;--tint:#e3f3ed;--bad:#c0392b;
+--serif:"Newsreader",Georgia,"Times New Roman",serif;--sans:"Manrope",system-ui,"Segoe UI",Arial,sans-serif;--sh:0 1px 2px rgba(15,26,46,.04),0 12px 32px -16px rgba(15,26,46,.16)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:14.5px/1.5 var(--sans);background:var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased}
+.hide{display:none!important}.mut{color:var(--mut)}
+button{font:600 13px var(--sans);padding:8px 14px;border-radius:9px;border:1px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer;transition:background .15s,border-color .15s}
+button:hover{background:var(--brand2);border-color:var(--brand2)}
+button.ghost{background:#fff;color:var(--fg);border-color:var(--line2)}button.ghost:hover{background:#f5f8fb}
+button.danger{background:#fff;color:var(--bad);border-color:#efc7c2}button.danger:hover{background:#fdf0ee}
+button.sm{padding:5px 10px;font-size:12px}button:disabled{opacity:.45;cursor:default}
+input,select{font:500 13.5px var(--sans);padding:8px 11px;border:1px solid var(--line2);border-radius:9px;background:#fff;color:var(--fg);max-width:100%}
+input:focus,select:focus,button:focus-visible{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px #bfe3d6}
+input[type=checkbox]{padding:0;width:16px;height:16px;accent-color:var(--brand)}
+input[type=file]{width:100%;padding:6px;font-size:12.5px}
+input[type=file]::file-selector-button{font:600 12px var(--sans);margin-right:10px;padding:6px 11px;border-radius:7px;border:1px solid var(--line2);background:#fff;color:var(--fg);cursor:pointer}
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.9);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+.hin{max-width:1480px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.brand h1{font:600 21px/1.1 var(--serif);margin:0;letter-spacing:-.01em}.dealer{font-size:12px;color:var(--mut)}.dealer:empty{display:none}
+.field{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;color:var(--mut)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:99px;background:var(--tint);color:var(--brand2);font-weight:700;font-size:12.5px}
+.pill.warn{background:#fff1d6;color:#8a5200}
+/* layout */
+.page{max-width:1480px;margin:0 auto;padding:6px 24px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin:18px 0;box-shadow:var(--sh)}
+.chead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.card h2{font:600 22px/1.2 var(--serif);letter-spacing:-.01em;margin:0}.card h3{margin:0}
+.sub{color:var(--mut);font-size:13px;margin:4px 0 0;max-width:78ch}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.row label{font-weight:600;font-size:13px;color:var(--mut)}
+.chk{display:inline-flex;gap:7px;align-items:center;font-weight:600;font-size:13px;color:var(--fg)}
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:20px 0;box-shadow:var(--sh)}
+.kpi{background:#fff;padding:18px 20px}.kpi.hero{background:var(--tint)}
+.kpi b{display:block;font:600 34px/1.1 var(--serif);letter-spacing:-.02em}.kpi.hero b{color:var(--brand2);font-size:42px}
+.kpi span{display:flex;align-items:center;gap:7px;margin-top:6px;font-size:12.5px;color:var(--mut);font-weight:600}.kpi i{width:8px;height:8px;border-radius:50%;display:inline-block}
+/* tables */
+.wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}.wrap.fit{display:inline-block;max-width:100%;vertical-align:top}
+.tall{max-height:70vh}.mbox{max-height:440px}
+table{border-collapse:separate;border-spacing:0;font-size:13px;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 12px;text-align:center;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{background:#f6f8fb;color:#3b4a63;font-weight:700;font-size:12.5px}td.l,th.l{text-align:left}
+tbody tr:last-child td,table>tr:last-child>td,table>tr:last-child>th,tbody tr:last-child th{border-bottom:0}
+.tall tbody tr:hover td:not([style]){background:#f8fbfa}
+.big{width:auto;min-width:100%}.big td,.big th{font-size:14px;padding:9px 16px}.big td:first-child{text-align:left;font-weight:600}
+.big tr.ret th{background:var(--tint);color:var(--brand2);font-size:15px}
+.tall thead tr:first-child th{position:sticky;top:0;z-index:2;height:40px;cursor:pointer;user-select:none}
+.tall thead tr:nth-child(2) th{position:sticky;top:40px;z-index:2;background:#fff;padding:6px 8px;cursor:default}
+.tall thead input,.tall thead select{width:100%;min-width:64px;padding:5px 8px;font-size:12px}
+.chip{display:inline-flex;align-items:center;padding:3px 11px;border-radius:99px;border:1px solid rgba(15,26,46,.12);font-size:12px;font-weight:600}
+.empty{padding:26px;text-align:center;color:var(--mut)}
+td.idc{font-weight:700;color:var(--brand2)}
+.mt td{padding:6px 12px}.mt input.nm{width:100%;min-width:220px;text-align:left}
+/* admin */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.step{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fbfcfd}
+.step h3{display:flex;gap:10px;align-items:center;font-size:14px;margin-bottom:12px}
+.num{width:22px;height:22px;border-radius:50%;background:var(--tint);color:var(--brand2);display:grid;place-items:center;font-size:12px;font-weight:800}
+.urow{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:#fbfcfd}
+.uhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.uhead .sp{flex:1}
+.av{width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--brand2);margin-top:10px}
+.locgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px 14px;max-height:260px;overflow:auto;padding:8px;border:1px solid var(--line);border-radius:10px;margin-top:8px;background:#fff}
+.loc{display:flex;gap:8px;align-items:center;padding:4px 6px;border-radius:6px;font-size:13px;cursor:pointer}.loc:hover{background:#f2f7f5}
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(60% 50% at 15% 8%,#d9efe6 0,transparent 70%),radial-gradient(50% 45% at 92% 2%,#dde7fb 0,transparent 70%),var(--bg)}
+.lcard{width:min(400px,100%);background:#fff;border:1px solid var(--line);border-radius:20px;padding:36px 34px 30px;box-shadow:0 2px 4px rgba(15,26,46,.04),0 30px 60px -28px rgba(15,26,46,.28)}
+.lcard h1{font:600 28px/1.15 var(--serif);letter-spacing:-.015em;margin:18px 0 6px}.lcard p{margin:0 0 22px;color:var(--mut)}
+.lcard input{width:100%;margin-bottom:12px;padding:11px 13px}.lcard button{width:100%;padding:11px;font-size:14px;margin-top:4px}
+#le{color:var(--bad);font-weight:600;font-size:13px;min-height:18px;margin:12px 0 0;text-align:center}
+/* modal + toast */
+#modal{position:fixed;inset:0;z-index:50;background:rgba(15,26,46,.42);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-card{width:min(420px,100%);margin:0;max-height:90vh;overflow:auto}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:var(--brand2);color:#fff;padding:11px 20px;border-radius:99px;font-weight:600;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:60;box-shadow:0 12px 30px -10px rgba(7,80,61,.55)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:640px){.page,.hin{padding-left:14px;padding-right:14px}.card{padding:16px}.kpi b{font-size:28px}.kpi.hero b{font-size:34px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+
+<div id="login" class="login"><div class="lcard">
+<svg width="40" height="40" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#0a6b52"/><path d="M8.6 16.4a7.6 7.6 0 0 1 10.8 0M5.3 12.9a12.2 12.2 0 0 1 17.4 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="14" cy="20.4" r="1.7" fill="#fff"/></svg>
+<h1>Budget Wellbeing</h1><p>Sign in to see how your locations are retaining customers.</p>
+<input id="lu" placeholder="Username" autocomplete="username"><input id="lp" type="password" placeholder="Password" autocomplete="current-password" onkeydown="event.key=='Enter'&&login()">
+<button onclick="login()">Sign in</button><p id="le"></p></div></div>
+
+<div id="app" class="hide">
+<header><div class="hin"><div class="brand">
+<svg width="34" height="34" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#0a6b52"/><path d="M8.6 16.4a7.6 7.6 0 0 1 10.8 0M5.3 12.9a12.2 12.2 0 0 1 17.4 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="14" cy="20.4" r="1.7" fill="#fff"/></svg>
+<div><h1>Budget Wellbeing</h1><div class="dealer" id="dealer"></div></div></div>
+<label class="field">Month <select id="msel" onchange="openMonth(this.value)"></select></label>
+<span class="pill" id="who"></span><button class="ghost" onclick="exportX()">Export Excel</button><button class="ghost" onclick="localStorage.clear();location.reload()">Log out</button></div></header>
+
+<main class="page">
+<section id="admin" class="card hide"><div class="chead"><div><h2>Admin controls</h2><p class="sub">Everything you upload is saved to the server and stays available to every login.</p></div></div>
+<div class="steps">
+<div class="step"><h3><span class="num">1</span>Study month</h3>Active month: <b id="act"></b><div class="row"><input id="nm" type="month"><button onclick="newMonth()">Open month</button></div><button class="ghost" onclick="archive()">Archive active month</button></div>
+<div class="step"><h3><span class="num">2</span>Raw activations (once a month)</h3><input type="file" id="raw" accept=".xlsx,.xls,.csv" onchange="upRaw(this)"><p class="sub">New location IDs are added to the name matcher below.</p></div>
+<div class="step"><h3><span class="num">3</span>Suspend / Cancel reports</h3><input type="file" id="sc" multiple accept=".xlsx,.xls,.csv" onchange="upSC(this)"><div class="row"><button class="ghost sm" onclick="undo()">Remove last status column</button></div></div></div></section>
+
+<section id="matcher" class="card hide"><div class="chead"><div><h2>Location names</h2><p class="sub">Every 3-digit location ID from your raw files is listed here. Type a name for each and save — the name replaces the ID everywhere in the portal, for every login.</p></div><span class="pill" id="mcount"></span></div>
+<div class="row"><input id="mq" placeholder="Search by ID or name" oninput="matcherUI()" style="min-width:240px"><label class="chk"><input type="checkbox" id="mu" onchange="matcherUI()">Show unnamed only</label><span style="flex:1"></span><button id="msave" onclick="saveNames()">Save names</button></div>
+<div class="wrap mbox"><table class="mt"><thead><tr><th>ID</th><th class="l">Location name</th><th class="l">Label in raw file</th><th>Activations</th></tr></thead><tbody id="mtb"></tbody></table></div></section>
+
+<section id="ucard" class="card hide"><div class="chead"><div><h2>Users and location access</h2><p class="sub">Each user only sees the locations you tick for them.</p></div></div><div id="users"></div></section>
+
+<div class="kpis" id="kpis"></div>
+
+<section class="card"><div class="chead"><div><h2>Status summary</h2><p class="sub">Each column is one Suspend/Cancel upload, labelled by its status update date. “All Suspend Cancel” assumes every Suspended number cancels.</p></div></div><div class="wrap fit" id="sum"></div></section>
+
+<section class="card"><div class="chead"><div><h2>Save calculator</h2><p class="sub">Enter how many Suspended numbers you plan to save to see the resulting retention.</p></div></div><div class="wrap fit" id="calc"></div></section>
+
+<section class="card"><div class="chead"><div><h2>Activations</h2><p class="sub">Click a column title to sort, again to reverse. Use the boxes under each title to filter — text matches anywhere; numeric columns also accept &gt;30 or &lt;=60. Suspension age = suspend date + 59 days − activation date.</p></div></div>
+<div class="row"><label>Location</label><select id="fr" onchange="draw()"></select><label>Status</label><select id="fs" onchange="draw()"></select>
+<label>Date</label><select id="dfld" onchange="draw()"><option value="sd">Suspended date</option><option value="d">Activation date</option></select><label>From</label><input type="date" id="dfrom" onchange="draw()"><label>To</label><input type="date" id="dto" onchange="draw()"></div>
+<div class="row"><input id="gs" placeholder="Search any column…" oninput="draw()" style="min-width:230px"><label>Sort</label><select id="so" onchange="SRT=this.value?{k:this.value,d:this.value=='sa'?-1:1}:null;TK='';draw()"><option value="">Default</option><option value="sd">Suspended date (oldest first)</option><option value="sa">Suspension age (highest first)</option></select><button class="ghost" onclick="clearF()">Clear all filters</button><b id="cnt"></b></div>
+<div class="row" id="legend"></div><div class="wrap tall" id="tbl"></div></section>
+
+<section class="card"><div class="chead"><div><h2>Bill payments recorded</h2><p class="sub">Suspended numbers marked “Active by us”, with the bill amount and payment date.</p></div></div><div class="wrap" id="pays"></div></section>
+
+<section class="card"><div class="chead"><div><h2>Cancelled within 30 days — excluded</h2><p class="sub">These activations don’t count toward retention.</p></div></div><div class="wrap" id="early"></div></section>
+</main></div>
+<div id="toast" role="status"></div>
+
+<script>
+const DEALER=""; // optional: put the dealer's name here and it shows under the page title
+const S=["Pure Active","Active by Customer","Active by us","Safe Suspended","Suspended","Safe Cancelled","Cancelled"];
+const SC={"Pure Active":"#FFFFFF","Active by Customer":"#00B0F0","Active by us":"#00B050","Safe Suspended":"#FFC000","Suspended":"#FFFF00","Safe Cancelled":"#D9D9D9","Cancelled":"#808080","Removed":"#F4C7C3"}; // Excel export colours
+const WC={"Pure Active":["#ffffff","#334155"],"Active by Customer":["#d4eefb","#0b4a66"],"Active by us":["#d2efdf","#0b5a32"],"Safe Suspended":["#fde5ad","#6b4700"],"Suspended":["#fff2a3","#5f5300"],"Safe Cancelled":["#e4e8ee","#3b4658"],"Cancelled":["#8d96a6","#ffffff"],"Removed":["#f8d9d6","#7a2a22"]};
+const sty=s=>WC[s]?` style="background:${WC[s][0]};color:${WC[s][1]}"`:"";
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const gz=async o=>{const u=new Uint8Array(await new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
+const ungz=async z=>JSON.parse(await new Response(new Blob([Uint8Array.from(atob(z),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
+let T=localStorage.t,R=localStorage.r,C,M,D,PN={};const $=i=>document.getElementById(i);
+const LN=i=>(C&&C.map&&C.map[i])||("Location "+i);
+const byId=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true});
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("show"),3600)}
+async function api(a,o={}){const r=await fetch("/api",{method:"POST",body:JSON.stringify({a,t:T,...o})}),x=await r.text();let j;try{j=JSON.parse(x)}catch(e){alert("Server error "+r.status+" — nothing was saved. "+x.slice(0,150));throw e}
+ if(j.error){if(a=="login"){$("le").textContent=j.error;throw j}if(r.status==401){localStorage.clear();location.reload();throw j}alert(j.error);throw j}return j}
+async function login(){$("le").textContent="";try{const j=await api("login",{u:lu.value,p:lp.value});localStorage.t=T=j.token;localStorage.r=R=j.role;start()}catch(e){}}
+async function start(){login_.className="hide";who.textContent=R=="admin"?"Admin":"Viewer";$("dealer").textContent=DEALER;$("app").className="";C=await api("cfg");
+ if(R=="admin"){C.ids=C.ids||[];C.map=C.map||{};["admin","matcher","ucard"].forEach(i=>$(i).classList.remove("hide"))}
+ const ms=[...C.archived];if(C.active)ms.unshift(C.active);$("msel").innerHTML=ms.map(m=>`<option>${m}</option>`).join("");if(R=="admin"){adminUI();matcherUI()}if(ms[0])openMonth(ms[0])}
+const login_=$("login");
+async function fetchM(){const j=await api("month",{m:M});return j.z?await ungz(j.z):j}
+let P=[];async function openMonth(m){M=m;CF={};SRT=null;gs.value=dfrom.value=dto.value="";so.value="";TK="";D=await fetchM();P=await api("pays",{m});filters();draw();if(R=="admin")matcherUI()}
+let CF={},SRT=null,TK="";
+const COLS=()=>[...[["i","ID"],["n","Location"],["d","Act Date"],["b","BAN"],["c","CTN"],["q","RRC"]].map(([k,t])=>({k,t})),...D.cols.map((c,j)=>({k:j,t:c.label,st:1})),{k:"sd",t:"Suspended Date"},{k:"sa",t:"Suspension Age"}];
+const val=(r,k)=>typeof k=="number"?(r.s[k]||""):k=="n"?LN(r.i):(k=="sd"||k=="sa")?(last(r)=="Suspended"?r[k]:""):r[k];
+function rowOK(r){if(dfrom.value||dto.value){const x=val(r,dfld.value);if(!x||(dfrom.value&&x<dfrom.value)||(dto.value&&x>dto.value))return 0}const g=gs.value.trim().toLowerCase(),cs=COLS();if(g&&!cs.some(c=>String(val(r,c.k)).toLowerCase().includes(g)))return 0;
+ for(const k in CF){const f=CF[k];if(!f)continue;const kk=isNaN(k)?k:+k,x=val(r,kk),m=f.match(/^([<>]=?)\s*(-?\d+(\.\d+)?)$/);
+  if(m){const a=parseFloat(x),t=+m[2];if(isNaN(a)||!(m[1]=="<"?a<t:m[1]=="<="?a<=t:m[1]==">"?a>t:a>=t))return 0}
+  else if(typeof kk=="number"?x!=f:!String(x).toLowerCase().includes(f.toLowerCase()))return 0}return 1}
+function sortRows(v){if(!SRT)return v;const{k,d}=SRT;return[...v].sort((a,b)=>{const x=val(a,k),y=val(b,k);if(x===""&&y==="")return 0;if(x==="")return 1;if(y==="")return-1;return d*(parseFloat(x)==x&&parseFloat(y)==y?x-y:String(x).localeCompare(String(y)))})}
+function setSort(i){const k=COLS()[i].k;SRT=SRT&&SRT.k==k?{k,d:-SRT.d}:{k,d:1};so.value="";TK="";draw()}
+function clearF(){dfrom.value=dto.value="";CF={};gs.value="";fs.value="";fr.value="";SRT=null;so.value="";TK="";draw()}
+function renderTbl(v,tr){const cs=COLS(),key=cs.length+"|"+M+"|"+(SRT?SRT.k+SRT.d:"");
+ if(TK!=key){TK=key;tbl.innerHTML=`<table><thead><tr>${cs.map((c,i)=>`<th${c.k=="n"?' class="l"':""} onclick="setSort(${i})">${c.t}${SRT&&SRT.k==c.k?(SRT.d>0?" ▲":" ▼"):" ↕"}</th>`).join("")}<th>Action</th></tr><tr>${cs.map(c=>`<th>${c.st?`<select onchange="CF['${c.k}']=this.value;draw()"><option value="">All</option>${[...S,"Removed"].map(s=>`<option>${s}</option>`).join("")}</select>`:`<input placeholder="filter" oninput="CF['${c.k}']=this.value;draw()">`}</th>`).join("")}<th></th></tr></thead><tbody id="tb"></tbody></table>`;
+  tbl.querySelectorAll("thead tr:nth-child(2) th").forEach((th,i)=>{if(i<cs.length)th.firstChild.value=CF[cs[i].k]||""})}
+ $("tb").innerHTML=v.slice(0,1000).map(tr).join("")}
+function pay(bn,cn){const m=document.createElement("div");m.id="modal";m.innerHTML=`<div class="card modal-card"><h2>Mark as Active by us</h2><p class="sub">BAN ${esc(bn)} · CTN ${esc(cn)}</p><div class="row"><label>Bill payment amount ($)</label><input id="pa" type="number" min="0" step="0.01"></div><div class="row"><label>Date of bill payment</label><input id="pd" type="date" value="${iso(new Date())}"></div><div class="row"><button id="pok">Save payment</button><button class="ghost" id="pno">Cancel</button></div></div>`;document.body.append(m);
+ m.querySelector("#pno").onclick=()=>m.remove();m.querySelector("#pok").onclick=async()=>{try{await api("pay",{m:M,bn,cn,amt:$("pa").value,dt:$("pd").value});m.remove();D=await fetchM();P=await api("pays",{m:M});draw();toast("Payment saved")}catch(e){}}}
+const save=async()=>{await api("savemonth",{m:M,z:await gz(D)});toast("Saved to server at "+new Date().toLocaleTimeString())},saveC=()=>api("setcfg",{cfg:C});
+const iso=d=>{if(d instanceof Date)return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);const m=String(d).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?m[3]+"-"+m[1].padStart(2,"0")+"-"+m[2].padStart(2,"0"):d?String(d).slice(0,10):""};
+const days=(a,b)=>Math.round((new Date(a)-new Date(b))/864e5);
+async function readF(f){const wb=XLSX.read(await f.arrayBuffer(),{cellDates:true}),a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:""});
+ const hi=Math.max(0,a.findIndex(r=>r.some(v=>/^(BAN|Invoiced At)$/i.test(String(v).trim())))),h=a[hi].map(v=>String(v).trim());
+ return a.slice(hi+1).filter(r=>r.some(v=>v!=="")).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]])))}
+
+/* ---------- admin: users, location access, name matcher ---------- */
+const lbl=i=>C.map[i]?`${i} · ${C.map[i]}`:i;
+function adminUI(){$("act").textContent=C.active||"none";
+ $("users").innerHTML=Object.entries(C.users).map(([u,o])=>{o.locs=o.locs||[];return `<div class="urow"><div class="uhead"><span class="av">${esc(u[0].toUpperCase())}</span><b>${esc(u)}</b><span class="pill" id="ucnt-${u}">${o.locs.length} of ${C.ids.length} locations</span><span class="sp"></span><label class="mut">Password</label><input value="${esc(o.pw)}" onchange="C.users['${u}'].pw=this.value;saveC().then(()=>toast('Password updated'))"><button class="danger sm" onclick="delUser('${u}')">Remove</button></div>
+ <details><summary>Choose locations</summary><div class="row"><input placeholder="Filter locations" oninput="filtLocs(this)"><button class="ghost sm" onclick="setAll('${u}',true,this)">Select all shown</button><button class="ghost sm" onclick="setAll('${u}',false,this)">Clear shown</button></div>
+ <div class="locgrid">${C.ids.length?C.ids.map(i=>`<label class="loc"><input type="checkbox" data-i="${i}" ${o.locs.includes(i)?"checked":""} onchange="tog('${u}','${i}',this.checked)"><span>${esc(lbl(i))}</span></label>`).join(""):'<span class="mut">Upload a raw activations file to list locations.</span>'}</div></details></div>`}).join("")||'<p class="mut">No users yet — add the first one below.</p>';
+ $("users").insertAdjacentHTML("beforeend",'<div class="row"><input id="nu" placeholder="New username"><input id="np" placeholder="Password"><button onclick="addUser()">Add user</button></div>')}
+function filtLocs(el){const q=el.value.trim().toLowerCase();el.closest("details").querySelectorAll(".loc").forEach(l=>l.classList.toggle("hide",!l.textContent.toLowerCase().includes(q)))}
+function ucount(u){const e=$("ucnt-"+u);if(e)e.textContent=C.users[u].locs.length+" of "+C.ids.length+" locations"}
+function tog(u,i,c){const a=C.users[u].locs,x=a.indexOf(i);if(c&&x<0)a.push(i);if(!c&&x>=0)a.splice(x,1);ucount(u);saveC()}
+function setAll(u,c,btn){const a=C.users[u].locs;btn.closest("details").querySelectorAll(".loc:not(.hide) input").forEach(cb=>{cb.checked=c;const i=cb.dataset.i,x=a.indexOf(i);if(c&&x<0)a.push(i);if(!c&&x>=0)a.splice(x,1)});ucount(u);saveC()}
+function addUser(){const u=nu.value.trim().toLowerCase();if(!/^[a-z0-9_-]+$/.test(u)||u=="admin"||C.users[u]||!np.value)return alert("Enter a new username (letters, numbers, - or _) and a password");C.users[u]={pw:np.value,locs:[]};saveC();adminUI();toast("User "+u+" added — choose their locations")}
+function delUser(u){if(confirm("Remove user "+u+"?")){delete C.users[u];saveC();adminUI()}}
+function matcherUI(){if(R!="admin"||!C||!C.ids)return;const q=mq.value.trim().toLowerCase(),un=mu.checked,info={};
+ ((D&&D.rows)||[]).forEach(r=>{const o=info[r.i]||(info[r.i]={l:r.l,n:0});if(!r.e)o.n++});
+ const named=C.ids.filter(i=>C.map[i]).length;mcount.textContent=C.ids.length?`${named} of ${C.ids.length} named`:"No locations yet";mcount.className="pill"+(C.ids.length&&named<C.ids.length?" warn":"");
+ const list=C.ids.filter(i=>{const nm=(i in PN?PN[i]:C.map[i])||"";if(un&&nm.trim())return false;return!q||i.includes(q)||nm.toLowerCase().includes(q)||String((info[i]||{}).l||"").toLowerCase().includes(q)});
+ mtb.innerHTML=list.length?list.map(i=>{const o=info[i],raw=o&&o.l&&o.l!=i?o.l:"";return `<tr><td class="idc">${i}</td><td class="l"><input class="nm" data-i="${i}" value="${esc(i in PN?PN[i]:C.map[i]||"")}" placeholder="Type location name" oninput="nameEdit(this)" onkeydown="nextName(event,this)"></td><td class="l mut">${esc(raw)}</td><td>${o?o.n:"—"}</td></tr>`}).join(""):`<tr><td colspan="4" class="empty">${C.ids.length?"No locations match.":"Upload a raw activations file (step 2) and every location ID will appear here."}</td></tr>`;updSave()}
+const pend=()=>Object.keys(PN).filter(i=>PN[i].trim()!==(C.map[i]||""));
+function updSave(){const n=pend().length;msave.disabled=!n;msave.textContent=n?`Save names (${n})`:"Save names"}
+function nameEdit(el){PN[el.dataset.i]=el.value;updSave()}
+function nextName(e,el){if(e.key!="Enter")return;const n=el.closest("tr").nextElementSibling;if(n)n.querySelector("input").focus()}
+async function saveNames(){const ch=pend();ch.forEach(i=>{const t=PN[i].trim();if(t)C.map[i]=t;else delete C.map[i]});PN={};await saveC();toast("Saved "+ch.length+" location name"+(ch.length==1?"":"s"));refreshNames()}
+function refreshNames(){if(D&&D.rows){const v=fr.value,s=fs.value;filters();fr.value=v;fs.value=s;draw()}adminUI();matcherUI()}
+
+/* ---------- study month + uploads ---------- */
+async function newMonth(){if(!nm.value)return;if(C.active&&!C.archived.includes(C.active))C.archived.unshift(C.active);C.active=nm.value;await saveC();await api("savemonth",{m:nm.value,z:await gz({rows:[],cols:[]})});start()}
+async function archive(){if(!C.active||!confirm("Archive "+C.active+"?"))return;C.archived.unshift(C.active);C.active=null;await saveC();start()}
+async function upRaw(inp){if(M!=C.active)return alert("Select the active month first");const rows=(await readF(inp.files[0])).map(x=>{const l=String(x["Invoiced At"]).trim();return{i:l.split(":")[0].trim(),l,d:iso(x["Sold On"]),b:String(x["Contract #"]),c:String(x["Tracking #"]),q:x["Unit Rebate"],s:[]}}).filter(r=>r.i);
+ const ids=[...new Set(rows.map(r=>r.i))],fresh=ids.filter(i=>!C.ids.includes(i));
+ if(fresh.length){C.ids=[...C.ids,...fresh].sort(byId);await saveC()}
+ rows.sort((a,b)=>(a.b+a.c).localeCompare(b.b+b.c));D={rows,cols:[]};await save();inp.value="";await openMonth(M);adminUI();
+ const un=C.ids.filter(i=>!C.map[i]).length;toast(rows.length+" activations loaded"+(un?" · "+un+" locations need names":""));if(un)$("matcher").scrollIntoView()}
+function stat(r,x,prev){let n;const t=(x&&x.st||"").toLowerCase();
+ if(!t||!/cancel|susp/.test(t))n=prev&&prev!="Removed"?prev:"Pure Active";
+ else if(/move/.test(t))n="Safe Cancelled";
+ else if(/cancel/.test(t)){const a=days(x.dt,r.d);if(a<=30&&!/Cancel/.test(prev||""))return"EARLY";n=a>=96?"Safe Cancelled":"Cancelled"}
+ else{r.sd=x.dt;r.sa=days(x.dt,r.d)+59;n=r.sa>=96?"Safe Suspended":"Suspended"}
+ if(prev=="Active by us"&&/Suspend/.test(n)&&x&&x.dt<=(r.ps||""))return prev;if(prev=="Cancelled"||(prev=="Safe Suspended"&&n=="Suspended"))return prev;if(prev=="Safe Cancelled"&&n!="Cancelled")return prev;return n}
+async function upSC(inp){if(M!=C.active)return alert("Select the active month first");D=await fetchM();if(!D.rows.length)return alert("Upload raw data first");
+ for(const f of inp.files){const a=await readF(f),h=Object.keys(a[0]||{}),fk=re=>h.find(k=>re.test(k));
+  const kb=fk(/^ban|account.?(no|num|#)|ban$/i),kc=fk(/^(ctn|mdn|phone)$/i)||fk(/ctn|mdn|subscriber|phone|mobile/i),kd=fk(/status.?change|change.?date/i),ks=h.find(k=>/status/i.test(k)&&k!=kd);
+  if(!kb||!kc||!kd)return alert(f.name+": need BAN, CTN and Date of Status Change columns. Found: "+h.join(", "));
+  const mp={};let mx="";a.forEach(x=>{const dt=iso(x[kd]);if(dt>mx)mx=dt;mp[String(x[kb]).trim()+"-"+String(x[kc]).trim()]={st:ks?String(x[ks]):"",dt}});
+  const lab=new Date(mx+"T00:00").toLocaleDateString("en-US",{day:"numeric",month:"short"}).toUpperCase();D.cols.push({label:lab,date:mx});
+  D.rows.forEach(r=>{if(r.e)return r.s.push("Removed");const v=stat(r,mp[r.b+"-"+r.c],r.s[r.s.length-1]);if(v=="EARLY"){r.e=1;r.ed=mp[r.b+"-"+r.c].dt;r.s.push("Removed")}else r.s.push(v)})}
+ await save();toast("Status updated");inp.value="";openMonth(M)}
+async function undo(){D=await fetchM();if(!D.cols.length||!confirm("Remove column "+D.cols.at(-1).label+"?"))return;D.cols.pop();D.rows.forEach(r=>{r.s.pop();if(r.e&&!r.s.includes("Removed")){delete r.e;delete r.ed}});await save();draw()}
+
+/* ---------- study views ---------- */
+function filters(){const g=[...new Set(D.rows.map(r=>r.i))].sort((a,b)=>LN(a).localeCompare(LN(b),undefined,{numeric:true})||byId(a,b));fr.innerHTML="<option value=''>All locations</option>"+g.map(x=>`<option value="${x}">${esc(LN(x))} (${x})</option>`).join("");fs.innerHTML="<option value=''>All</option>"+S.map(x=>`<option>${x}</option>`).join("")}
+const last=r=>r.s.length?r.s[r.s.length-1]:"Pure Active";
+function counts(rows){const st=rows.filter(r=>!r.e),cols=D.cols.map((c,j)=>S.map(s=>st.filter(r=>r.s[j]==s).length));if(!cols.length)cols.push(S.map(s=>s=="Pure Active"?st.length:0));return cols}
+const pct=(a,n)=>(a.slice(0,n).reduce((x,y)=>x+y,0)/(a.reduce((x,y)=>x+y,0)||1)*100).toFixed(2)+"%";
+function draw(){const rows=D.rows.filter(r=>(!fr.value||r.i==fr.value)),cs=counts(rows),L=cs.at(-1),all=[...L];all[6]+=all[4];all[4]=0;
+ sum.innerHTML=`<table class="big"><tr><th class="l">Status</th>${(D.cols.length?D.cols:[{label:"—"}]).map(c=>`<th>${c.label}</th>`).join("")}<th>All Suspend Cancel</th></tr>`+S.map((s,i)=>`<tr${sty(s)}><td>${s}</td>${cs.map(c=>`<td>${c[i]}</td>`).join("")}<td>${all[i]}</td></tr>`).join("")+`<tr><th class="l">Total</th>${cs.map(c=>`<th>${c.reduce((a,b)=>a+b,0)}</th>`).join("")}<th>${all.reduce((a,b)=>a+b,0)}</th></tr><tr class="ret"><th class="l">Retention %</th>${cs.map(c=>`<th>${pct(c,6)}</th>`).join("")}<th>${pct(all,6)}</th></tr></table>`;
+ window.L=L;calcDraw();const tot=L.reduce((a,b)=>a+b,0),K=[["Current retention",pct(L,6),"#0a6b52",1],["Activations in study",tot,"#2575fc"],["All Suspend Cancel retention",pct(all,6),"#e07a00"],["Suspended now",L[4],"#d4b800"],["Excluded (≤30 days)",rows.filter(r=>r.e).length,"#8d96a6"],["Last status update",D.cols.length?D.cols.at(-1).label:"—","#6a5acd"]];
+ kpis.innerHTML=K.map(([t,v,c,h])=>`<div class="kpi${h?" hero":""}"><b>${v}</b><span><i style="background:${c}"></i>${t}</span></div>`).join("");legend.innerHTML=S.map(s=>`<span class="chip"${sty(s)}>${s}</span>`).join("");
+ let v=rows.filter(r=>!r.e&&(!fs.value||last(r)==fs.value)&&rowOK(r));v=sortRows(v);
+ cnt.textContent=v.length+" rows"+(v.length>1000?" (showing first 1000; export for all)":"");
+ const tr=r=>`<tr><td>${esc(r.i)}</td><td class="l">${esc(LN(r.i))}</td><td>${esc(r.d)}</td><td>${esc(r.b)}</td><td>${esc(r.c)}</td><td>${esc(r.q)}</td>${r.s.map(x=>`<td${sty(x)}>${x}</td>`).join("")}<td>${last(r)=="Suspended"?r.sd:""}</td><td>${last(r)=="Suspended"?r.sa:""}</td><td>${last(r)=="Suspended"&&M==C.active?`<button class="sm" onclick="pay('${esc(r.b)}','${esc(r.c)}')">Mark paid</button>`:""}</td></tr>`;
+ renderTbl(v,tr);
+ const pp=P.filter(p=>!fr.value||p.i==fr.value);pays.innerHTML=`<table><tr><th>Payment Date</th><th>Amount</th><th>BAN</th><th>CTN</th><th class="l">Location</th><th>Suspended Date</th><th>Susp. Age</th><th>Recorded By</th><th>Recorded At</th></tr>${pp.map(p=>`<tr><td>${p.dt}</td><td>$${p.amt.toFixed(2)}</td><td>${esc(p.bn)}</td><td>${esc(p.cn)}</td><td class="l">${esc(LN(p.i))}</td><td>${p.sd||""}</td><td>${p.sa||""}</td><td>${esc(p.by)}</td><td>${p.at.slice(0,16).replace("T"," ")}</td></tr>`).join("")}<tr><th class="l">Total</th><th>$${pp.reduce((a,p)=>a+p.amt,0).toFixed(2)}</th><th colspan=7 class="l">${pp.length} payments</th></tr></table>`;
+ early.innerHTML=`<table><tr><th>ID</th><th class="l">Location</th><th>Act Date</th><th>BAN</th><th>CTN</th><th>RRC</th><th>Cancel Date</th><th>Cancel Age</th></tr>${rows.filter(r=>r.e).map(r=>`<tr><td>${esc(r.i)}</td><td class="l">${esc(LN(r.i))}</td><td>${esc(r.d)}</td><td>${esc(r.b)}</td><td>${esc(r.c)}</td><td>${esc(r.q)}</td><td>${r.ed}</td><td>${days(r.ed,r.d)}</td></tr>`).join("")||'<tr><td colspan="8" class="empty">Nothing excluded.</td></tr>'}</table>`}
+function calcDraw(f){const sv=+($("sv")||{}).value||0,B=L,Dv=[B[0],B[1],B[2],B[3],sv,B[5],B[4]+B[6]-sv],d=(parseFloat(pct(Dv,6))-parseFloat(pct(B,6))).toFixed(2);
+ calc.innerHTML=`<table class="big"><tr><th colspan=4>Calculator</th></tr><tr><th></th><th>Current (${D.cols.length?D.cols.at(-1).label:"—"} report)</th><th>How many do you want to save?</th><th>Result</th></tr><tr><th class="l">Total acts</th><td>${B.reduce((a,b)=>a+b,0)}</td><td></td><td>${Dv.reduce((a,b)=>a+b,0)}</td></tr>`+S.map((s,i)=>`<tr${sty(s)}><td>${s}</td><td>${B[i]}</td><td>${i==4?`<input id=sv type=number min=0 max=${B[4]} value=${sv} style="width:80px" oninput="calcDraw(1)">`:""}</td><td>${Dv[i]}</td></tr>`).join("")+`<tr class="ret"><th></th><th>${pct(B,6)}</th><th></th><th>${pct(Dv,6)}</th></tr><tr><th class="l" colspan=3>Retention gained / (lost) vs current</th><th>${d>0?"+":""}${d} pts</th></tr></table>`;if(f)$("sv").focus()}
+
+/* ---------- Excel export ---------- */
+function exportX(){const st=D.rows.filter(r=>!r.e&&(!fr.value||r.i==fr.value)),n=st.length,e=13+n-1,cl=c=>XLSX.utils.encode_col(c),k=D.cols.length,F=7,N=F+k,LB=cl(F-1),ws={};
+ const bd={style:"thin",color:{rgb:"999999"}},set=(a,v)=>{ws[a]=typeof v=="string"&&v[0]=="="?{t:"n",f:v.slice(1)}:{t:typeof v=="number"?"n":"s",v};ws[a].s={font:{name:"Cambria"},alignment:{horizontal:"center"},border:{top:bd,bottom:bd,left:bd,right:bd}};if(SC[v])ws[a].s.fill={fgColor:{rgb:SC[v].slice(1)}};if(/^(Status|CALCULATOR|All Suspend Cancel|ID|Location|Act Date|BAN|CTN|RRC)$/.test(v))Object.assign(ws[a].s,{fill:{fgColor:{rgb:"0D0D0D"}},font:{name:"Cambria",bold:true,color:{rgb:"FFFFFF"}}})};const L2=counts(st).at(-1);
+ set("B1","CALCULATOR");set(cl(N)+"1","All Suspend Cancel");["CURRENT RET","INPUT HOW MANY YOU WANT TO SAVE","RESULT","Condition"].forEach((v,i)=>set(cl(1+i)+"2",v));set(LB+"2","Status");
+ const cond=["never suspended","suspended but customer paid the bill","suspended but we paid the bill","suspended but cancels after 96 days","Needs a payment","Cancelled but safe","account is canceled"];
+ set("A3","TOTAL ACTS");set("B3","=SUM(B4:B10)");set("D3","=SUM(D4:D10)");set("C7",0);
+ S.forEach((s,i)=>{const r=4+i,h=3+i;set("A"+r,s);set("B"+r,L2[i]);set("D"+r,i==4?"=C7":i==6?"=B8+B10-C7":"=B"+r);set("E"+h,cond[i]);set(LB+h,s);
+  for(let j=0;j<k;j++)set(cl(F+j)+h,`=COUNTIFS(${cl(F+j)}$13:${cl(F+j)}$${e},$${LB}${h})`);set(cl(N)+h,i==4?0:i==6?L2[4]+L2[6]:L2[i])});
+ set("B11","=SUM(B4:B9)/SUM(B4:B10)");set("D11","=SUM(D4:D9)/SUM(D4:D10)");set(LB+"10","Retention %");
+ for(let j=0;j<=k;j++){const c=cl(F+j);if(j<k)set(c+"2",`=SUM(${c}3:${c}9)`),set(c+"11",D.cols[j].label);else set(c+"2",`=SUM(${c}3:${c}9)`);set(c+"10",`=SUM(${c}3:${c}8)/SUM(${c}3:${c}9)`);ws[c+"10"].z="0.00%"}
+ ws.B11.z=ws.D11.z="0.00%";["ID","Location","Act Date","BAN","CTN","RRC"].forEach((v,i)=>set(cl(1+i)+"12",v));D.cols.forEach((c,j)=>set(cl(F+j)+"12","Status"));
+ const put=(r,row)=>row.forEach((v,i)=>v!==""&&v!=null&&set(cl(1+i)+r,v));
+ st.forEach((x,i)=>put(13+i,[+x.i||x.i,LN(x.i),x.d,x.b,x.c,x.q,...x.s]));
+ const ex=D.rows.filter(r=>r.e&&(!fr.value||r.i==fr.value));put(e+3,["Cancelled within 30 days — excluded from study"]);put(e+4,["ID","Location","Act Date","BAN","CTN","RRC","Cancel Date","Cancel Age"]);
+ ex.forEach((x,i)=>put(e+5+i,[+x.i||x.i,LN(x.i),x.d,x.b,x.c,x.q,x.ed,days(x.ed,x.d)]));
+ ws["!ref"]="A1:"+cl(Math.max(N,8))+(e+5+ex.length);ws["!merges"]=["B1:D1","C2:C3","C7:C8",...[2,3,4,5,6,7,8,9].map(r=>`E${r}:F${r}`)].map(XLSX.utils.decode_range);
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Sheet1");XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([["Payment Date","Amount","BAN","CTN","Location","Suspended Date","Susp. Age","Recorded By","Recorded At"],...P.map(p=>[p.dt,p.amt,p.bn,p.cn,LN(p.i),p.sd,p.sa,p.by,p.at])]),"Bill Payments");XLSX.writeFile(wb,M+"_Retention_Study.xlsx")}
+
+if(T)start();
+</script></body></html>
