@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Budget Wellbeing</title>
+<html lang="en"><head><meta charset="utf-8"><title>Cricket Retention Study</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -88,14 +88,14 @@ summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--brand2);margin
 
 <div id="login" class="login"><div class="lcard">
 <svg width="40" height="40" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#0a6b52"/><path d="M8.6 16.4a7.6 7.6 0 0 1 10.8 0M5.3 12.9a12.2 12.2 0 0 1 17.4 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="14" cy="20.4" r="1.7" fill="#fff"/></svg>
-<h1>Budget Wellbeing</h1><p>Sign in to see how your locations are retaining customers.</p>
+<h1>Cricket Retention Study</h1><p>Sign in to see how your locations are retaining customers.</p>
 <input id="lu" placeholder="Username" autocomplete="username"><input id="lp" type="password" placeholder="Password" autocomplete="current-password" onkeydown="event.key=='Enter'&&login()">
 <button onclick="login()">Sign in</button><p id="le"></p></div></div>
 
 <div id="app" class="hide">
 <header><div class="hin"><div class="brand">
 <svg width="34" height="34" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#0a6b52"/><path d="M8.6 16.4a7.6 7.6 0 0 1 10.8 0M5.3 12.9a12.2 12.2 0 0 1 17.4 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="14" cy="20.4" r="1.7" fill="#fff"/></svg>
-<div><h1>Budget Wellbeing</h1><div class="dealer" id="dealer"></div></div></div>
+<div><h1>Cricket Retention Study</h1><div class="dealer" id="dealer"></div></div></div>
 <label class="field">Month <select id="msel" onchange="openMonth(this.value)"></select></label>
 <span class="pill" id="who"></span><button class="ghost" onclick="exportX()">Export Excel</button><button class="ghost" onclick="localStorage.clear();location.reload()">Log out</button></div></header>
 
@@ -103,7 +103,7 @@ summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--brand2);margin
 <section id="admin" class="card hide"><div class="chead"><div><h2>Admin controls</h2><p class="sub">Everything you upload is saved to the server and stays available to every login.</p></div></div>
 <div class="steps">
 <div class="step"><h3><span class="num">1</span>Study month</h3>Active month: <b id="act"></b><div class="row"><input id="nm" type="month"><button onclick="newMonth()">Open month</button></div><button class="ghost" onclick="archive()">Archive active month</button></div>
-<div class="step"><h3><span class="num">2</span>Raw activations (once a month)</h3><input type="file" id="raw" accept=".xlsx,.xls,.csv" onchange="upRaw(this)"><p class="sub">New location IDs are added to the name matcher below.</p></div>
+<div class="step"><h3><span class="num">2</span>Raw activations (once a month)</h3><input type="file" id="raw" accept=".xlsx,.xls,.csv" onchange="upRaw(this)"><p class="sub">The 3-digit ID is taken from the ID column (e.g. “102: Store…”), each listed once in the name matcher below.</p></div>
 <div class="step"><h3><span class="num">3</span>Suspend / Cancel reports</h3><input type="file" id="sc" multiple accept=".xlsx,.xls,.csv" onchange="upSC(this)"><div class="row"><button class="ghost sm" onclick="undo()">Remove last status column</button></div></div></div></section>
 
 <section id="matcher" class="card hide"><div class="chead"><div><h2>Location names</h2><p class="sub">Every 3-digit location ID from your raw files is listed here. Type a name for each and save — the name replaces the ID everywhere in the portal, for every login.</p></div><span class="pill" id="mcount"></span></div>
@@ -172,7 +172,7 @@ const save=async()=>{await api("savemonth",{m:M,z:await gz(D)});toast("Saved to 
 const iso=d=>{if(d instanceof Date)return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);const m=String(d).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?m[3]+"-"+m[1].padStart(2,"0")+"-"+m[2].padStart(2,"0"):d?String(d).slice(0,10):""};
 const days=(a,b)=>Math.round((new Date(a)-new Date(b))/864e5);
 async function readF(f){const wb=XLSX.read(await f.arrayBuffer(),{cellDates:true}),a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:""});
- const hi=Math.max(0,a.findIndex(r=>r.some(v=>/^(BAN|Invoiced At)$/i.test(String(v).trim())))),h=a[hi].map(v=>String(v).trim());
+ const hi=Math.max(0,a.findIndex(r=>r.some(v=>/^(BAN|Invoiced At|ID)$/i.test(String(v).trim())))),h=a[hi].map(v=>String(v).trim());
  return a.slice(hi+1).filter(r=>r.some(v=>v!=="")).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]])))}
 
 /* ---------- admin: users, location access, name matcher ---------- */
@@ -203,11 +203,17 @@ function refreshNames(){if(D&&D.rows){const v=fr.value,s=fs.value;filters();fr.v
 /* ---------- study month + uploads ---------- */
 async function newMonth(){if(!nm.value)return;if(C.active&&!C.archived.includes(C.active))C.archived.unshift(C.active);C.active=nm.value;await saveC();await api("savemonth",{m:nm.value,z:await gz({rows:[],cols:[]})});start()}
 async function archive(){if(!C.active||!confirm("Archive "+C.active+"?"))return;C.archived.unshift(C.active);C.active=null;await saveC();start()}
-async function upRaw(inp){if(M!=C.active)return alert("Select the active month first");const rows=(await readF(inp.files[0])).map(x=>{const l=String(x["Invoiced At"]).trim();return{i:l.split(":")[0].trim(),l,d:iso(x["Sold On"]),b:String(x["Contract #"]),c:String(x["Tracking #"]),q:x["Unit Rebate"],s:[]}}).filter(r=>r.i);
+async function upRaw(inp){if(M!=C.active)return alert("Select the active month first");
+ const raw=await readF(inp.files[0]),hd=Object.keys(raw[0]||{}),fk=re=>hd.find(k=>re.test(k.trim())),
+  kL=fk(/^(id|invoiced at|location( name)?)$/i),kS=fk(/^sold on$/i),kB=fk(/^contract/i),kT=fk(/^tracking/i),kQ=fk(/rebate/i);
+ if(!kL||!kS||!kB||!kT)return alert("Raw file needs these columns: ID, Sold On, Contract #, Tracking #, Unit Rebate. Found: "+hd.join(", "));
+ let skipped=0;const rows=raw.map(x=>{const l=String(x[kL]).trim(),m=l.match(/^(\d+)\s*:?/);if(!m){skipped++;return null}
+  return{i:m[1],l,d:iso(x[kS]),b:String(x[kB]),c:String(x[kT]),q:kQ?x[kQ]:"",s:[]}}).filter(Boolean);
+ if(!rows.length)return alert("No location IDs found. The ID column should look like “102: Store name”.");
  const ids=[...new Set(rows.map(r=>r.i))],fresh=ids.filter(i=>!C.ids.includes(i));
- if(fresh.length){C.ids=[...C.ids,...fresh].sort(byId);await saveC()}
+ if(fresh.length){C.ids=[...new Set([...C.ids,...fresh])].sort(byId);await saveC()}
  rows.sort((a,b)=>(a.b+a.c).localeCompare(b.b+b.c));D={rows,cols:[]};await save();inp.value="";await openMonth(M);adminUI();
- const un=C.ids.filter(i=>!C.map[i]).length;toast(rows.length+" activations loaded"+(un?" · "+un+" locations need names":""));if(un)$("matcher").scrollIntoView()}
+ const un=C.ids.filter(i=>!C.map[i]).length;toast(rows.length+" activations loaded · "+ids.length+" locations"+(fresh.length?" ("+fresh.length+" new)":"")+(un?" · "+un+" need names":"")+(skipped?" · "+skipped+" rows skipped (no ID)":""));if(un)$("matcher").scrollIntoView()}
 function stat(r,x,prev){let n;const t=(x&&x.st||"").toLowerCase();
  if(!t||!/cancel|susp/.test(t))n=prev&&prev!="Removed"?prev:"Pure Active";
  else if(/move/.test(t))n="Safe Cancelled";
